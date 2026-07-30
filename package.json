@@ -1,0 +1,65 @@
+{
+  "name": "pi-charles",
+  "version": "1.0.0",
+  "description": "pi-charles — Charles Proxy analysis tools for pi coding agent (checkpoint timeline + incremental harvest)",
+  "type": "module",
+  "main": "./extensions/index.ts",
+  "files": [
+    "extensions/",
+    "src/",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck"
+  },
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "pi-coding-agent",
+    "charles",
+    "charles-proxy",
+    "reverse-engineering",
+    "network-analysis",
+    "traffic-analysis"
+  ],
+  "author": "tianhetonghua",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geebos/pi-charles.git"
+  },
+  "bugs": {
+    "url": "https://github.com/geebos/pi-charles/issues"
+  },
+  "homepage": "https://github.com/geebos/pi-charles#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "@types/node": "^22.13.10",
+    "typebox": "*",
+    "typescript": "^5.8.2"
+  }
+}
