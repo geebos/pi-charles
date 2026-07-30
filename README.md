@@ -179,7 +179,7 @@ filter_by_keyword({ keyword: "sign" })
 
 ## Publishing
 
-Pushing a version tag (or creating a GitHub Release) runs two workflows:
+Pushing a version tag runs two workflows (tag-only; no double-fire with Releases):
 
 | Workflow | Registry | Package name |
 | --- | --- | --- |
@@ -189,18 +189,29 @@ Pushing a version tag (or creating a GitHub Release) runs two workflows:
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
-# optional: also create a GitHub Release
-gh release create v1.0.0 --generate-notes
 ```
 
-### Secrets
+Manual re-publish of an existing tag: Actions → workflow → **Run workflow** → enter `v1.0.0`.
 
-| Secret | Required for | Notes |
-| --- | --- | --- |
-| `NPM_TOKEN` | npm publish | Classic token with publish, or granular token with write access to `pi-charles` |
-| `GITHUB_TOKEN` | GitHub Packages | Provided automatically (`packages: write`) |
+### npm Trusted Publishing (no token)
 
-Both workflows can also be run manually from the Actions tab.
+`Publish to npm` uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC). Do **not** set `NPM_TOKEN`.
+
+Configure once on npmjs.com → **pi-charles** → **Settings** → **Trusted Publisher**:
+
+| Field | Value |
+| --- | --- |
+| Provider | GitHub Actions |
+| Organization or user | `geebos` |
+| Repository | `pi-charles` |
+| Workflow filename | `publish-npm.yml` |
+| Allowed actions | `npm publish` |
+
+Requirements: Node 24 / npm ≥ 11.5.1 (set in the workflow), `permissions.id-token: write`.
+
+### GitHub Packages
+
+Uses the automatic `GITHUB_TOKEN` with `packages: write`. No extra secret.
 
 ## Credits
 

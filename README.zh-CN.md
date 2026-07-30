@@ -179,7 +179,7 @@ filter_by_keyword({ keyword: "sign" })
 
 ## 发布
 
-推送版本 tag（或创建 GitHub Release）会同时跑两个工作流：
+推送版本 tag 会跑两个工作流（仅 tag 触发，避免与 Release 重复发布）：
 
 | 工作流 | 仓库 | 包名 |
 | --- | --- | --- |
@@ -189,18 +189,29 @@ filter_by_keyword({ keyword: "sign" })
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
-# 可选：同时创建 GitHub Release
-gh release create v1.0.0 --generate-notes
 ```
 
-### Secrets
+手动重发已有 tag：Actions → 对应 workflow → **Run workflow** → 输入 `v1.0.0`。
 
-| Secret | 用途 | 说明 |
-| --- | --- | --- |
-| `NPM_TOKEN` | 发布到 npm | Classic 发布 token，或对 `pi-charles` 有写权限的 granular token |
-| `GITHUB_TOKEN` | 发布到 GitHub Packages | 自动提供（`packages: write`） |
+### npm Trusted Publishing（无需 token）
 
-也可在 Actions 页手动触发任一工作流。
+`Publish to npm` 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OIDC），**不要**配置 `NPM_TOKEN`。
+
+在 npmjs.com → **pi-charles** → **Settings** → **Trusted Publisher** 配置一次：
+
+| 字段 | 值 |
+| --- | --- |
+| Provider | GitHub Actions |
+| Organization or user | `geebos` |
+| Repository | `pi-charles` |
+| Workflow filename | `publish-npm.yml` |
+| Allowed actions | `npm publish` |
+
+要求：Node 24 / npm ≥ 11.5.1（workflow 已配置），`permissions.id-token: write`。
+
+### GitHub Packages
+
+使用自动提供的 `GITHUB_TOKEN`（`packages: write`），无需额外 secret。
 
 ## 致谢
 
