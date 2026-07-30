@@ -4,7 +4,7 @@
 
 **Charles Proxy analysis tools for the [pi](https://pi.dev) coding agent.**
 
-Project: `pi-charles` · GitHub Packages name: [`@geebos/pi-charles`](https://github.com/geebos/pi-charles) (scoped for the registry)
+npm package: [`pi-charles`](https://www.npmjs.com/package/pi-charles)
 
 Design principle: tools only fetch, filter, and present data. Reasoning stays with the agent.
 
@@ -39,14 +39,10 @@ Charles Proxy running with Web Interface enabled: **Proxy → Web Interface Sett
 
 ## Install
 
-### GitHub Packages
+### npm (recommended)
 
 ```bash
-# ~/.npmrc
-# @geebos:registry=https://npm.pkg.github.com
-# //npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN
-
-pi install npm:@geebos/pi-charles
+pi install npm:pi-charles
 ```
 
 ### Git
@@ -54,6 +50,18 @@ pi install npm:@geebos/pi-charles
 ```bash
 pi install git:github.com/geebos/pi-charles
 pi install git:github.com/geebos/pi-charles@v1.0.0
+```
+
+### GitHub Packages (optional)
+
+Published as `@geebos/pi-charles` (scoped for the registry):
+
+```bash
+# ~/.npmrc
+# @geebos:registry=https://npm.pkg.github.com
+# //npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN
+
+pi install npm:@geebos/pi-charles
 ```
 
 ### Local development
@@ -171,15 +179,28 @@ filter_by_keyword({ keyword: "sign" })
 
 ## Publishing
 
-On GitHub Release publish, CI publishes to GitHub Packages:
+Pushing a version tag (or creating a GitHub Release) runs two workflows:
+
+| Workflow | Registry | Package name |
+| --- | --- | --- |
+| **Publish to npm** | npmjs.com | `pi-charles` |
+| **github-publish** | GitHub Packages | `@geebos/pi-charles` |
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
+# optional: also create a GitHub Release
 gh release create v1.0.0 --generate-notes
 ```
 
-You can also run the **Publish to GitHub Packages** workflow manually.
+### Secrets
+
+| Secret | Required for | Notes |
+| --- | --- | --- |
+| `NPM_TOKEN` | npm publish | Classic token with publish, or granular token with write access to `pi-charles` |
+| `GITHUB_TOKEN` | GitHub Packages | Provided automatically (`packages: write`) |
+
+Both workflows can also be run manually from the Actions tab.
 
 ## Credits
 

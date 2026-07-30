@@ -1,0 +1,75 @@
+name: github-publish
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: >-
+          Optional version tag (e.g. v1.0.0).
+          Leave empty to use package.json version.
+        required: false
+        type: string
+
+# Publishes as @geebos/pi-charles (GitHub Packages requires a scope).
+# Source package name stays "pi-charles" for npm.
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://npm.pkg.github.com
+          scope: "@geebos"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Resolve version
+        run: |
+          EVENT="${{ github.event_name }}"
+          if [ "$EVENT" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG=""
+          fi
+
+          if [ -n "$TAG" ]; then
+            VERSION="${TAG#v}"
+            npm version "$VERSION" --no-git-tag-version --allow-same-version
+            echo "Using version $VERSION from tag $TAG"
+          else
+            PKG_VER="$(node -p "require('./package.json').version")"
+            echo "Using package.json version $PKG_VER"
+          fi
+
+      - name: Scope package for GitHub Packages
+        run: |
+          npm pkg set name=@geebos/pi-charles
+          npm pkg set publishConfig.registry=https://npm.pkg.github.com
+          npm pkg set publishConfig.access=restricted
+
+      - name: Publish to GitHub Packages
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

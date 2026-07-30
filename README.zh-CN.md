@@ -4,7 +4,7 @@
 
 **面向 [pi](https://pi.dev) coding agent 的 Charles Proxy 分析工具包。**
 
-项目名：`pi-charles` · GitHub Packages 发布名：[`@geebos/pi-charles`](https://github.com/geebos/pi-charles)（平台要求 scope）
+npm 包名：[`pi-charles`](https://www.npmjs.com/package/pi-charles)
 
 设计原则：工具只做数据通道——取数据、过滤、呈现；推理交给 agent。
 
@@ -39,14 +39,10 @@ Charles Proxy 已启动，并开启 Web Interface：**Proxy → Web Interface Se
 
 ## 安装
 
-### GitHub Packages
+### npm（推荐）
 
 ```bash
-# ~/.npmrc
-# @geebos:registry=https://npm.pkg.github.com
-# //npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN
-
-pi install npm:@geebos/pi-charles
+pi install npm:pi-charles
 ```
 
 ### Git
@@ -54,6 +50,18 @@ pi install npm:@geebos/pi-charles
 ```bash
 pi install git:github.com/geebos/pi-charles
 pi install git:github.com/geebos/pi-charles@v1.0.0
+```
+
+### GitHub Packages（可选）
+
+发布名为 `@geebos/pi-charles`（平台要求 scope）：
+
+```bash
+# ~/.npmrc
+# @geebos:registry=https://npm.pkg.github.com
+# //npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN
+
+pi install npm:@geebos/pi-charles
 ```
 
 ### 本地开发
@@ -171,15 +179,28 @@ filter_by_keyword({ keyword: "sign" })
 
 ## 发布
 
-创建 GitHub Release 后，Action 会发布到 GitHub Packages：
+推送版本 tag（或创建 GitHub Release）会同时跑两个工作流：
+
+| 工作流 | 仓库 | 包名 |
+| --- | --- | --- |
+| **Publish to npm** | npmjs.com | `pi-charles` |
+| **github-publish** | GitHub Packages | `@geebos/pi-charles` |
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
+# 可选：同时创建 GitHub Release
 gh release create v1.0.0 --generate-notes
 ```
 
-也可在 Actions 页手动触发 **Publish to GitHub Packages**。
+### Secrets
+
+| Secret | 用途 | 说明 |
+| --- | --- | --- |
+| `NPM_TOKEN` | 发布到 npm | Classic 发布 token，或对 `pi-charles` 有写权限的 granular token |
+| `GITHUB_TOKEN` | 发布到 GitHub Packages | 自动提供（`packages: write`） |
+
+也可在 Actions 页手动触发任一工作流。
 
 ## 致谢
 
