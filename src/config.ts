@@ -21,10 +21,10 @@ export interface CharlesConfig {
 }
 
 export const DEFAULT_CONFIG: Readonly<CharlesConfig> = {
-	username: "pi-charles",
-	password: "123456",
-	proxyHost: "127.0.0.1",
-	proxyPort: 8888,
+	username: "",
+	password: "",
+	proxyHost: "control.charles",
+	proxyPort: 80,
 };
 
 export type ConfigKey = keyof CharlesConfig;
@@ -46,8 +46,8 @@ export const CONFIG_LABELS: Record<ConfigKey, string> = {
 
 /** Short descriptions shown under the selected row. */
 export const CONFIG_DESCRIPTIONS: Record<ConfigKey, string> = {
-	username: "Charles Web Interface username (Proxy → Web Interface Settings)",
-	password: "Charles Web Interface password",
+	username: "Charles Web Interface username (optional, no auth by default)",
+	password: "Charles Web Interface password (optional, no auth by default)",
 	proxyHost: "Host where the Charles HTTP proxy listens",
 	proxyPort: "Port where the Charles HTTP proxy listens (default 8888)",
 };

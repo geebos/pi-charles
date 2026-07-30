@@ -35,7 +35,7 @@ If `filter_by_keyword` matches more than 30 entries, you must call `check_keywor
 Charles Proxy running with Web Interface enabled: **Proxy → Web Interface Settings**
 
 - Enable **Web interface**
-- Default credentials: `pi-charles` / `123456` (override via `/charles` or env vars)
+- Default is **no user/password** (anonymous). Set via `/charles` or `CHARLES_USER`/`CHARLES_PASS` env vars.
 
 ## Install
 
@@ -92,10 +92,10 @@ Configure the Charles connection from inside pi (English UI copy):
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| Username | `pi-charles` | Charles Web Interface username |
-| Password | `123456` | Charles Web Interface password |
-| Proxy host | `127.0.0.1` | Charles HTTP proxy host |
-| Proxy port | `8888` | Charles HTTP proxy port |
+| Username | (empty) | Charles Web Interface username (optional) |
+| Password | (empty) | Charles Web Interface password (optional) |
+| Proxy host | `control.charles` | Host where the Charles HTTP proxy listens |
+| Proxy port | `80` | Port where the Charles HTTP proxy listens |
 
 Settings are saved to `~/.pi/agent/extensions/pi-charles/config.json` and apply immediately.
 

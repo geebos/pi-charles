@@ -35,7 +35,7 @@ npm 包名：[`pi-charles`](https://www.npmjs.com/package/pi-charles)
 Charles Proxy 已启动，并开启 Web Interface：**Proxy → Web Interface Settings**
 
 - 勾选 **Enable web interface**
-- 默认账号：`pi-charles` / `123456`（可用 `/charles` 或环境变量覆盖）
+- 默认无用户名密码（anonymous），可通过 `/charles` 或 `CHARLES_USER`/`CHARLES_PASS` 覆盖
 
 ## 安装
 
@@ -92,10 +92,10 @@ pi install ./
 
 | 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| Username | `pi-charles` | Charles Web Interface 用户名 |
-| Password | `123456` | Charles Web Interface 密码 |
-| Proxy host | `127.0.0.1` | Charles HTTP 代理地址 |
-| Proxy port | `8888` | Charles HTTP 代理端口 |
+| Username | (空) | Charles Web Interface 用户名（可选）  |
+| Password | (空) | Charles Web Interface 密码（可选）  |
+| Proxy host | `control.charles` | Charles HTTP 代理地址 |
+| Proxy port | `80` | Charles HTTP 代理端口 |
 
 配置写入 `~/.pi/agent/extensions/pi-charles/config.json`，保存后立即生效。
 
