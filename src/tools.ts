@@ -38,19 +38,21 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "harvest_data",
 		label: "Harvest Data",
 		description:
-			"从 Charles 同步增量流量，并在时间线上创建一个新 checkpoint。" +
-			" fresh_start=false（默认）取上次 harvest 之后的新条目；" +
-			" fresh_start=true 插入重置点，之后只看新流量。" +
-			" 每次调用会清空 Charles session 并重启录制。",
-		promptSnippet: "从 Charles 增量收割流量并创建 checkpoint",
+			"Sync incremental traffic from Charles and create a new checkpoint on the timeline. " +
+			"fresh_start=false (default) keeps only entries after the last harvest; " +
+			"fresh_start=true inserts a reset point and only future traffic is returned. " +
+			"Each call clears the Charles session and restarts recording.",
+		promptSnippet:
+			"Incrementally harvest Charles traffic and create a checkpoint",
 		promptGuidelines: [
-			"分析 Charles 抓包前先调用 harvest_data() 同步流量。",
-			"切换分析目标前用 harvest_data(fresh_start=true) 重置窗口。",
+			"Call harvest_data() to sync traffic before analyzing Charles captures.",
+			"Use harvest_data(fresh_start=true) to reset the window when switching analysis targets.",
 		],
 		parameters: Type.Object({
 			fresh_start: Type.Optional(
 				Type.Boolean({
-					description: "true = 插入重置点，不加载条目；默认 false",
+					description:
+						"true = insert a reset point without loading entries; default false",
 				}),
 			),
 		}),
@@ -64,9 +66,9 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "list_checkpoints",
 		label: "List Checkpoints",
 		description:
-			"列出所有 checkpoint，展示完整的收割时间线。" +
-			" 当前正在查看的 checkpoint 由 current_checkpoint_id 标注。",
-		promptSnippet: "查看 Charles 收割时间线",
+			"List all checkpoints on the harvest timeline. " +
+			"The active checkpoint is marked by current_checkpoint_id.",
+		promptSnippet: "List the Charles harvest timeline",
 		parameters: Type.Object({}),
 		async execute() {
 			return ok(listCheckpoints());
@@ -77,12 +79,12 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "load_checkpoint",
 		label: "Load Checkpoint",
 		description:
-			"将可见窗口切换到指定 checkpoint，所有过滤工具随即在该时间窗口内工作。" +
-			" 只读回溯，不修改 ARCHIVE。调用 harvest_data() 可切回最新增量。",
-		promptSnippet: "切换到历史 checkpoint 时间窗口",
+			"Switch the visible window to a checkpoint so all filter tools operate in that time range. " +
+			"Read-only — ARCHIVE is not modified. Call harvest_data() to return to the latest increment.",
+		promptSnippet: "Switch to a historical checkpoint time window",
 		parameters: Type.Object({
 			checkpoint_id: Type.Number({
-				description: "来自 list_checkpoints 的 id 字段",
+				description: "id field from list_checkpoints",
 			}),
 		}),
 		async execute(_id, params) {
@@ -94,12 +96,12 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "load_recording",
 		label: "Load Recording",
 		description:
-			"加载本地 .chlsj 历史录包到 ARCHIVE，创建 checkpoint 并切换到该窗口。" +
-			" 录包条目用 rec:文件名:id 命名空间，不与 live id 冲突。",
-		promptSnippet: "加载本地 .chlsj 录包进行分析",
+			"Load a local .chlsj recording into ARCHIVE, create a checkpoint, and switch to it. " +
+			"Recording entries use the rec:filename:id namespace so they never clash with live ids.",
+		promptSnippet: "Load a local .chlsj recording for analysis",
 		parameters: Type.Object({
 			file_path: Type.String({
-				description: ".chlsj 文件的绝对或相对路径",
+				description: "Absolute or relative path to a .chlsj file",
 			}),
 		}),
 		async execute(_id, params) {
@@ -112,9 +114,9 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "summarize_traffic",
 		label: "Summarize Traffic",
 		description:
-			"对当前 checkpoint 的流量做全局统计（top hosts/paths、状态码/方法分布）。" +
-			" 不拉取 body，帮助快速定向。",
-		promptSnippet: "统计当前流量分布（host/path/status/method）",
+			"Global stats for the current checkpoint (top hosts/paths, status and method distributions). " +
+			"Does not load bodies — useful for quick orientation.",
+		promptSnippet: "Summarize current traffic (host/path/status/method)",
 		parameters: Type.Object({}),
 		async execute() {
 			const hint = dataHint();
@@ -156,12 +158,12 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "check_keyword_exists",
 		label: "Check Keyword Exists",
 		description:
-			"【互锁-1】探测关键词在当前 checkpoint 的哪些条目中出现。" +
-			" 只返回 id + 命中位置的轻量索引，不返回 body。" +
-			" 调用后 filter_by_keyword 对该关键词的批量限制解除（5 分钟内有效）。",
-		promptSnippet: "探测关键词出现位置（解锁 filter_by_keyword）",
+			"[Interlock-1] Probe which entries in the current checkpoint contain a keyword. " +
+			"Returns a lightweight index of id + hit locations only (no bodies). " +
+			"Unlocks filter_by_keyword for this keyword for 5 minutes.",
+		promptSnippet: "Probe keyword locations (unlocks filter_by_keyword)",
 		parameters: Type.Object({
-			keyword: Type.String({ description: "要探测的关键词" }),
+			keyword: Type.String({ description: "Keyword to probe" }),
 		}),
 		async execute(_id, params) {
 			const hint = dataHint();
@@ -183,14 +185,16 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "filter_by_keyword",
 		label: "Filter By Keyword",
 		description:
-			"【互锁-2】返回含关键词的条目精简视图（含 body 预览）。" +
-			" 匹配数 > 30 时须先调用 check_keyword_exists 解锁。" +
-			" limit 默认 10，上限 50，返回最近 N 条。",
-		promptSnippet: "按关键词过滤流量条目",
+			"[Interlock-2] Return simplified entries that contain the keyword (with body previews). " +
+			"If more than 30 matches, call check_keyword_exists first to unlock. " +
+			"limit defaults to 10, max 50; returns the most recent N matches.",
+		promptSnippet: "Filter traffic entries by keyword",
 		parameters: Type.Object({
-			keyword: Type.String({ description: "搜索关键词" }),
+			keyword: Type.String({ description: "Search keyword" }),
 			limit: Type.Optional(
-				Type.Number({ description: "返回条数，默认 10，上限 50" }),
+				Type.Number({
+					description: "Number of results to return; default 10, max 50",
+				}),
 			),
 		}),
 		async execute(_id, params) {
@@ -206,7 +210,7 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 			if (filtered.length > 30 && !authed) {
 				return ok({
 					error: "PRE_CHECK_REQUIRED",
-					message: `匹配 ${filtered.length} 条，请先调用 check_keyword_exists('${params.keyword}') 后再试。`,
+					message: `Matched ${filtered.length} entries. Call check_keyword_exists('${params.keyword}') first, then retry.`,
 				});
 			}
 
@@ -223,13 +227,15 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "filter_by_path",
 		label: "Filter By Path",
 		description:
-			"按 URL 路径关键词过滤，返回精简视图。" +
-			" 适合快速定位业务接口，例如 '/api/sign'、'/login'。",
-		promptSnippet: "按 URL 路径过滤流量",
+			"Filter by URL path keyword and return simplified entries. " +
+			"Useful for locating API routes such as '/api/sign' or '/login'.",
+		promptSnippet: "Filter traffic by URL path",
 		parameters: Type.Object({
-			path_keyword: Type.String({ description: "路径关键词" }),
+			path_keyword: Type.String({ description: "Path keyword" }),
 			limit: Type.Optional(
-				Type.Number({ description: "返回条数，默认 15，上限 50" }),
+				Type.Number({
+					description: "Number of results to return; default 15, max 50",
+				}),
 			),
 		}),
 		async execute(_id, params) {
@@ -253,13 +259,15 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "filter_by_host",
 		label: "Filter By Host",
 		description:
-			"按 host 字段过滤，返回精简视图。只匹配顶层 host，不会误命中 body/headers。" +
-			" 支持部分匹配，例如 'example.com' 可匹配所有子域名。",
-		promptSnippet: "按域名过滤流量",
+			"Filter by the top-level host field only (never body/headers). " +
+			"Partial match is supported, e.g. 'example.com' matches all subdomains.",
+		promptSnippet: "Filter traffic by host",
 		parameters: Type.Object({
-			host_keyword: Type.String({ description: "域名关键词" }),
+			host_keyword: Type.String({ description: "Host keyword" }),
 			limit: Type.Optional(
-				Type.Number({ description: "返回条数，默认 15，上限 50" }),
+				Type.Number({
+					description: "Number of results to return; default 15, max 50",
+				}),
 			),
 		}),
 		async execute(_id, params) {
@@ -283,12 +291,17 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "filter_by_status",
 		label: "Filter By Status",
 		description:
-			"按 HTTP 状态码过滤，返回精简视图。适合排查 403/500 等异常请求。",
-		promptSnippet: "按 HTTP 状态码过滤流量",
+			"Filter by HTTP status code and return simplified entries. " +
+			"Useful for investigating 403/500 and other error responses.",
+		promptSnippet: "Filter traffic by HTTP status code",
 		parameters: Type.Object({
-			status_code: Type.Number({ description: "HTTP 状态码，例如 403" }),
+			status_code: Type.Number({
+				description: "HTTP status code, e.g. 403",
+			}),
 			limit: Type.Optional(
-				Type.Number({ description: "返回条数，默认 15，上限 50" }),
+				Type.Number({
+					description: "Number of results to return; default 15, max 50",
+				}),
 			),
 		}),
 		async execute(_id, params) {
@@ -311,12 +324,14 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "filter_by_method",
 		label: "Filter By Method",
 		description:
-			"按 HTTP 方法过滤（GET / POST / PUT / DELETE 等），大小写不敏感。",
-		promptSnippet: "按 HTTP 方法过滤流量",
+			"Filter by HTTP method (GET / POST / PUT / DELETE, etc.). Case-insensitive.",
+		promptSnippet: "Filter traffic by HTTP method",
 		parameters: Type.Object({
-			method: Type.String({ description: "HTTP 方法，例如 POST" }),
+			method: Type.String({ description: "HTTP method, e.g. POST" }),
 			limit: Type.Optional(
-				Type.Number({ description: "返回条数，默认 15，上限 50" }),
+				Type.Number({
+					description: "Number of results to return; default 15, max 50",
+				}),
 			),
 		}),
 		async execute(_id, params) {
@@ -341,16 +356,18 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "filter_by_encryption",
 		label: "Filter By Encryption",
 		description:
-			"扫描当前 checkpoint，找出 body 疑似加密/压缩/编码的请求。" +
-			" 按 max(req_entropy, res_entropy) 降序。threshold 默认 3.9：" +
-			" 纯文本 JSON 通常 2.5~3.5，Base64 约 4.0~5.0，加密 > 5.0。",
-		promptSnippet: "按香农熵找出疑似加密的 body",
+			"Scan the current checkpoint for bodies that look encrypted/compressed/encoded. " +
+			"Sorted by max(req_entropy, res_entropy) descending. Default threshold 3.9: " +
+			"plain JSON is usually 2.5–3.5, Base64 about 4.0–5.0, encrypted > 5.0.",
+		promptSnippet: "Find likely encrypted bodies via Shannon entropy",
 		parameters: Type.Object({
 			threshold: Type.Optional(
-				Type.Number({ description: "熵阈值，默认 3.9" }),
+				Type.Number({ description: "Entropy threshold; default 3.9" }),
 			),
 			limit: Type.Optional(
-				Type.Number({ description: "返回条数，默认 20，上限 100" }),
+				Type.Number({
+					description: "Number of results to return; default 20, max 100",
+				}),
 			),
 		}),
 		async execute(_id, params) {
@@ -395,12 +412,12 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "get_raw_data",
 		label: "Get Raw Data",
 		description:
-			"获取指定条目的完整原始数据（headers、body、timing 等全部字段）。" +
-			" 优先在当前 checkpoint 查找，找不到时从 ARCHIVE 全局搜索。",
-		promptSnippet: "获取流量条目的完整原始数据",
+			"Fetch the full raw entry (headers, body, timing, and all other fields). " +
+			"Looks in the current checkpoint first, then the global ARCHIVE.",
+		promptSnippet: "Get the full raw data for a traffic entry",
 		parameters: Type.Object({
 			entry_id: Type.String({
-				description: "条目 id（live 数字 id 或 rec:file:id）",
+				description: "Entry id (live numeric id or rec:file:id)",
 			}),
 		}),
 		async execute(_id, params) {
@@ -417,15 +434,15 @@ export function registerCharlesTools(pi: ExtensionAPI): void {
 		name: "set_throttling",
 		label: "Set Throttling",
 		description:
-			"切换 Charles 网络带宽限制。" +
-			" preset 为预设名称 → 开启弱网；preset 为 null/省略 → 关闭。" +
-			` 可用预设: ${THROTTLE_PRESETS.join(" | ")}。` +
-			" 会话退出时自动关闭弱网。",
-		promptSnippet: "开启或关闭 Charles 弱网模拟",
+			"Toggle Charles network bandwidth limits. " +
+			"preset = preset name enables throttling; null/omitted disables it. " +
+			`Available presets: ${THROTTLE_PRESETS.join(" | ")}. ` +
+			"Throttling is automatically disabled when the session ends.",
+		promptSnippet: "Enable or disable Charles network throttling",
 		parameters: Type.Object({
 			preset: Type.Optional(
 				Type.Union([Type.String(), Type.Null()], {
-					description: "弱网预设名称，null/省略 = 关闭",
+					description: "Throttle preset name; null/omitted = disable",
 				}),
 			),
 		}),

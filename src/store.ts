@@ -39,12 +39,12 @@ function getArchived(key: number | string): CharlesEntry | undefined {
 /** Stale-data hint when viewing latest checkpoint. */
 export function dataHint(): string | null {
 	if (checkpoints.length === 0) {
-		return "还没有数据，请先调用 harvest_data()。";
+		return "No data yet. Call harvest_data() first.";
 	}
 	if (cache.checkpoint_id === checkpoints.length) {
 		const age = (Date.now() - cache.harvested_at) / 1000;
 		if (age > 180) {
-			return `数据已 ${Math.floor(age / 60)} 分钟未更新，如需最新流量可调用 harvest_data()。`;
+			return `Data is ${Math.floor(age / 60)} minute(s) stale. Call harvest_data() for fresh traffic.`;
 		}
 	}
 	return null;
@@ -135,7 +135,7 @@ export async function harvestData(
 	};
 	if (freshStart) {
 		result.hint =
-			"重置点已记录。在 App 触发目标操作后，再次调用 harvest_data() 即可看到新流量。";
+			"Reset point recorded. Trigger the target action in the app, then call harvest_data() again for new traffic.";
 	}
 	return result;
 }
@@ -154,13 +154,13 @@ export function loadCheckpoint(checkpointId: number): Record<string, unknown> {
 	if (checkpoints.length === 0) {
 		return {
 			error: "NO_CHECKPOINTS",
-			message: "还没有任何 checkpoint，请先调用 harvest_data()。",
+			message: "No checkpoints yet. Call harvest_data() first.",
 		};
 	}
 	if (checkpointId < 1 || checkpointId > checkpoints.length) {
 		return {
 			error: "INVALID_ID",
-			message: `checkpoint_id 须在 1~${checkpoints.length} 之间。`,
+			message: `checkpoint_id must be between 1 and ${checkpoints.length}.`,
 		};
 	}
 
@@ -182,7 +182,7 @@ export function loadCheckpoint(checkpointId: number): Record<string, unknown> {
 		start_time: cp.start_time,
 		end_time: cp.end_time,
 		is_reset: cp.is_reset,
-		hint: "已切换到该时间窗口，所有过滤工具在此范围内生效。调用 harvest_data() 可切回最新数据。",
+		hint: "Switched to this time window. All filter tools now operate here. Call harvest_data() to return to the latest data.",
 	};
 }
 
